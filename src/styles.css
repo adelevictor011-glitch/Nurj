@@ -248,7 +248,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 /* Workspace */
 .workspace { min-height: 100vh; display: grid; grid-template-columns: var(--sidebar) 1fr; position: relative; z-index: 2; }
 .workspace.sidebar-compact { grid-template-columns: var(--sidebar-compact) 1fr; }
-.sidebar { position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--line); background: var(--c31); backdrop-filter: blur(26px); padding: 19px 14px; display: flex; flex-direction: column; z-index: 20; }
+.sidebar { position: fixed; left: 0; top: 0; width: var(--sidebar); height: 100vh; border-right: 1px solid var(--line); background: var(--c31); backdrop-filter: blur(26px); padding: 19px 14px; display: flex; flex-direction: column; z-index: 20; }
+.workspace.sidebar-compact .sidebar { width: var(--sidebar-compact); }
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; padding: 1px 7px 20px; min-height: 59px; }
 .desktop-collapse { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--dim); cursor: pointer; }
 .sidebar-compact .desktop-collapse { transform: rotate(180deg); }
@@ -267,7 +268,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .sidebar-stage strong { font-size: var(--t-14); display: block; margin-top: 3px; }
 .sidebar-compact .sidebar-stage { justify-content: center; padding: 10px; }
 .sidebar-bottom { display: flex; flex-direction: column; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
-.workspace-main { min-width: 0; }
+.workspace-main { min-width: 0; grid-column: 2; }
 .app-header { height: 68px; border-bottom: 1px solid var(--line); background: var(--c37); backdrop-filter: blur(22px); display: flex; align-items: center; padding: 0 27px; position: sticky; top: 0; z-index: 12; }
 .app-header-context { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: var(--t-12); }
 .app-header-context i { width: 3px; height: 3px; border-radius: var(--radius-pill); background: var(--dim); }
@@ -548,6 +549,7 @@ textarea.field { min-height: 104px; line-height: 1.55; }
   .result-card { grid-template-columns: 1fr; gap: 55px; margin-top: 55px; }
   .stage-orbit { margin: auto; }
   .workspace { display: block; }
+  .workspace-main { grid-column: auto; }
   .sidebar { position: fixed; left: 0; top: 0; width: min(280px, 85vw); transform: translateX(-105%); transition: transform .25s ease; box-shadow: 25px 0 80px var(--c70); }
   .sidebar.mobile-open { transform: translateX(0); }
   .desktop-collapse { display: none; }
