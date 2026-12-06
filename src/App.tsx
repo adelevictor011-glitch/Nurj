@@ -1337,7 +1337,7 @@ function PromptStudio({
                   <SavedSnippets kind="context" value={context} maxLength={1800} userId={userId} onPick={setContext} notify={notify} />
                 </div>
                 <div>
-                  <label><span>Mentors / framework <em>optional · this prompt only</em></span><textarea className="field" value={mentor} maxLength={1500} autoComplete="off" onChange={(event) => setMentor(event.target.value)} placeholder="A framework or expert whose principles are relevant—not an imitation request." /></label>
+                  <label><span>Mentors / framework <em>optional, this prompt only</em></span><textarea className="field" value={mentor} maxLength={1500} autoComplete="off" onChange={(event) => setMentor(event.target.value)} placeholder="A framework or expert whose principles are relevant—not an imitation request." /></label>
                   <SavedSnippets kind="mentor" value={mentor} maxLength={1500} userId={userId} onPick={setMentor} notify={notify} />
                 </div>
               </div>
@@ -2065,7 +2065,7 @@ function PaymentBanner({
       ) : (
         <>
           <ShieldCheck size={16} />
-          <span>We could not confirm your payment yet. If money left your account it is safe — Paystack settlement can lag by a few minutes.</span>
+          <span>We could not confirm your payment yet. If money left your account it is safe. Paystack settlement can lag by a few minutes.</span>
           <button className="button button-small button-secondary" onClick={onRetry}>Check again</button>
           <button className="button button-small button-ghost" onClick={onDismiss}>Dismiss</button>
         </>
