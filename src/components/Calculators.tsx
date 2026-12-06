@@ -304,7 +304,7 @@ function QuitNumber() {
       <div className="calc-result">
         <strong>Your quit number: {naira(result.target)} profit a month</strong>
         <span>{result.gap > 0 ? `You are ${naira(result.gap)} a month away.` : 'Your business already clears it.'} Also save {naira(result.savings)} first to cover {n(months)} months of living costs.</span>
-        <div className="calc-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(result.progress * 100)} aria-label="Progress to your quit number"><i style={{ width: `${result.progress * 100}%` }} /></div>
+        <div className="calc-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(result.progress * 100)} aria-label="Progress to your quit number"><i style={{ transform: `scaleX(${result.progress})` }} /></div>
         <small>{percent(result.progress * 100)} of the way there</small>
       </div>
     </div>
@@ -382,7 +382,7 @@ export function Calculators(props: CalcProps) {
 
   return (
     <div className="screen-stack calc-screen">
-      <section className="screen-heading"><div><span className="eyebrow">Naira calculators</span><h1>Do the sums before the move.</h1><p>These work offline and never count toward your daily usage. Only the customer message uses AI.</p></div></section>
+      <section className="screen-heading"><div><h1>Do the sums before the move.</h1><p>These work offline and never count toward your daily usage. Only the customer message uses AI.</p></div></section>
       <label className="calc-search">
         <Search size={16} aria-hidden="true" />
         <input className="field" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Find a calculator (${CALCULATORS.length})`} aria-label="Find a calculator" />
