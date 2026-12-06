@@ -382,7 +382,7 @@ export function Calculators(props: CalcProps) {
 
   return (
     <div className="screen-stack calc-screen">
-      <section className="screen-heading"><div><span className="eyebrow">Naira calculators</span><h1>Do the sums before the move.</h1><p>These work offline and never count toward your daily usage. Only the customer message uses AI.</p></div></section>
+      <section className="screen-heading"><div><h1>Do the sums before the move.</h1><p>These work offline and never count toward your daily usage. Only the customer message uses AI.</p></div></section>
       <label className="calc-search">
         <Search size={16} aria-hidden="true" />
         <input className="field" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Find a calculator (${CALCULATORS.length})`} aria-label="Find a calculator" />

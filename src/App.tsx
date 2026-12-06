@@ -1057,7 +1057,7 @@ function Dashboard({
   return (
     <div className="screen-stack">
       <section className="screen-heading dashboard-heading">
-        <div><span className="eyebrow">Command centre</span><h1>Good morning, {firstName}.</h1><p>Protect the move that creates the next commercial signal.</p></div>
+        <div><h1>Good morning, {firstName}.</h1><p>Protect the move that creates the next commercial signal.</p></div>
         <div className="date-chip"><span>Week 01</span><strong>Momentum cycle</strong></div>
       </section>
 
@@ -1077,7 +1077,7 @@ function Dashboard({
           <div className="momentum-orbit" style={{ '--score': `${profile.momentum_score * 3.6}deg` } as React.CSSProperties}>
             <div><strong>{profile.momentum_score}</strong><span>momentum</span></div>
           </div>
-          <div><span className="eyebrow">Weekly signal</span><h3>{profile.momentum_score < 40 ? 'Build the rhythm' : 'Momentum is forming'}</h3><p>Complete focused actions to strengthen the signal.</p></div>
+          <div><h3>{profile.momentum_score < 40 ? 'Build the rhythm' : 'Momentum is forming'}</h3><p>Complete focused actions to strengthen the signal.</p></div>
         </article>
       </section>
 
@@ -1090,7 +1090,7 @@ function Dashboard({
 
       <section className="dashboard-lower-grid">
         <article className="panel action-panel">
-          <div className="panel-title"><div><span className="eyebrow">This week</span><h3>Three moves, in order.</h3></div><span>{completed.length}/3 done</span></div>
+          <div className="panel-title"><div><h3>Three moves, in order.</h3></div><span>{completed.length}/3 done</span></div>
           <div className="action-list">
             {stage.actions.map((action, index) => (
               <button className={completed.includes(index) ? 'done' : ''} onClick={() => toggleAction(index)} key={action}>
@@ -1102,7 +1102,7 @@ function Dashboard({
           </div>
         </article>
         <article className="panel recent-panel">
-          <div className="panel-title"><div><span className="eyebrow">Recent intelligence</span><h3>Your latest work</h3></div><button onClick={() => onNavigate('history')}>View all</button></div>
+          <div className="panel-title"><div><h3>Your latest work</h3></div><button onClick={() => onNavigate('history')}>View all</button></div>
           {history.length ? (
             <div className="recent-list">
               {history.slice(0, 3).map((item) => (
@@ -1284,7 +1284,7 @@ function PromptStudio({
     <div className="screen-stack studio-screen">
       {modal}
       <section className="screen-heading">
-        <div><span className="eyebrow">Prompt studio</span><h1>Turn context into execution.</h1><p>Nurj architects the instruction. Your AI produces the work.</p></div>
+        <div><h1>Turn context into execution.</h1><p>Nurj architects the instruction. Your AI produces the work.</p></div>
         <UsagePill used={usage.prompt.used} limit={usage.prompt.limit} label="prompts today" />
       </section>
       <div className="studio-layout">
@@ -1439,10 +1439,10 @@ function Enhancer({
 
   return (
     <div className="screen-stack">
-      <section className="screen-heading"><div><span className="eyebrow">Prompt enhancer</span><h1>Weak in. Precise out.</h1><p>See what the prompt is missing, then rebuild it around the result you need.</p></div><UsagePill used={usage.enhance.used} limit={usage.enhance.limit} label="enhancements" /></section>
+      <section className="screen-heading"><div><h1>Weak in. Precise out.</h1><p>See what the prompt is missing, then rebuild it around the result you need.</p></div><UsagePill used={usage.enhance.used} limit={usage.enhance.limit} label="enhancements" /></section>
       <section className="enhancer-grid">
         <article className="panel enhancer-input">
-          <div className="panel-title"><div><span className="eyebrow">Original</span><h3>Paste the prompt as it is.</h3></div><Clipboard size={18} /></div>
+          <div className="panel-title"><div><h3>Paste the prompt as it is.</h3></div><Clipboard size={18} /></div>
           <textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="e.g. Write a caption for my business…" />
           {wall && (
             <UpgradeWall
@@ -1456,7 +1456,7 @@ function Enhancer({
           <div className="enhancer-controls"><span>{input.length} characters</span><button className="button button-primary" disabled={!input.trim() || busy} onClick={enhance}>{overLimit ? (BILLING_LIVE ? 'Upgrade to continue' : 'Daily limit reached') : busy ? 'Rebuilding…' : 'Enhance prompt'} <Sparkles size={16} /></button></div>
         </article>
         <article className="panel enhancer-output">
-          <div className="panel-title"><div><span className="eyebrow">Rebuilt</span><h3>{result?.title ?? 'The stronger version appears here.'}</h3></div>{result && <CopyButton text={result.enhanced_prompt} notify={notify} />}</div>
+          <div className="panel-title"><div><h3>{result?.title ?? 'The stronger version appears here.'}</h3></div>{result && <CopyButton text={result.enhanced_prompt} notify={notify} />}</div>
           {busy ? <IntelligenceLoader /> : result ? (
             <>
               <pre>{result.enhanced_prompt}</pre>
@@ -1477,7 +1477,7 @@ function Guides({ stageKey, plan, onUpgrade }: { stageKey: StageKey; plan: PlanK
   const [reading, setReading] = useState<GuideItem | null>(null);
   return (
     <div className="screen-stack">
-      <section className="screen-heading"><div><span className="eyebrow">Stage playbooks</span><h1>Learn at the speed of the constraint.</h1><p>No giant course library. Only the knowledge required for the next stage.</p></div><div className="plan-chip"><BookOpen size={15} /> {plan === 'free' ? 'Free library' : 'Full library'}</div></section>
+      <section className="screen-heading"><div><h1>Learn at the speed of the constraint.</h1><p>No giant course library. Only the knowledge required for the next stage.</p></div><div className="plan-chip"><BookOpen size={15} /> {plan === 'free' ? 'Free library' : 'Full library'}</div></section>
       <div className="stage-tabs">{Object.values(STAGES).map((item) => <button className={activeStage === item.key ? 'active' : ''} onClick={() => { setActiveStage(item.key); setOpen(0); }} key={item.key}><span>0{item.number}</span>{item.label}</button>)}</div>
       <section className="guide-layout">
         <article className="guide-stage-card"><span>{STAGES[activeStage].eyebrow}</span><h2>{STAGES[activeStage].label}</h2><p>{STAGES[activeStage].description}</p><blockquote>{STAGES[activeStage].signal}</blockquote></article>
@@ -1564,7 +1564,7 @@ function HistoryScreen({ history, notify }: { history: PromptHistoryItem[]; noti
   const items = history.filter((item) => filter === 'all' || item.kind === filter);
   return (
     <div className="screen-stack">
-      <section className="screen-heading"><div><span className="eyebrow">Intelligence history</span><h1>Your work should compound.</h1><p>Reuse, adapt and learn from the prompts that moved the business.</p></div><div className="filter-buttons">{(['all', 'generated', 'enhanced'] as const).map((value) => <button className={filter === value ? 'active' : ''} onClick={() => setFilter(value)} key={value}>{value}</button>)}</div></section>
+      <section className="screen-heading"><div><h1>Your work should compound.</h1><p>Reuse, adapt and learn from the prompts that moved the business.</p></div><div className="filter-buttons">{(['all', 'generated', 'enhanced'] as const).map((value) => <button className={filter === value ? 'active' : ''} onClick={() => setFilter(value)} key={value}>{value}</button>)}</div></section>
       {items.length ? <div className="history-grid">{items.map((item) => { const prompt = String(item.output.prompt ?? item.output.enhanced_prompt ?? ''); return <article className="panel history-card" key={item.id}><div><span>{item.kind === 'generated' ? <WandSparkles size={15} /> : <BrainCircuit size={15} />}{item.kind}</span><small>{new Date(item.created_at).toLocaleString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}</small></div><h3>{item.title}</h3><p>{prompt.slice(0, 190)}{prompt.length > 190 ? '…' : ''}</p><button onClick={() => { void navigator.clipboard.writeText(prompt); notify('Copied from history.'); }}><Copy size={14} /> Copy prompt</button></article>; })}</div> : <div className="empty-state large panel"><History size={34} /><strong>No saved intelligence yet.</strong><p>Your authenticated generations will be saved here automatically.</p></div>}
     </div>
   );
@@ -1713,10 +1713,10 @@ function Account({
 
   return (
     <div className="screen-stack account-screen">
-      <section className="screen-heading"><div><span className="eyebrow">Workspace settings</span><h1>Keep Nurj close to the business.</h1><p>Your saved context makes every future prompt faster and more specific.</p></div></section>
+      <section className="screen-heading"><div><h1>Keep Nurj close to the business.</h1><p>Your saved context makes every future prompt faster and more specific.</p></div></section>
       <section className="account-grid">
         <form className="panel account-form" onSubmit={save}>
-          <div className="panel-title"><div><span className="eyebrow">Business profile</span><h3>Core context</h3></div><Settings2 size={18} /></div>
+          <div className="panel-title"><div><h3>Core context</h3></div><Settings2 size={18} /></div>
           {editing ? (
             <>
               <label><span>Your name</span><input className="field" value={name} maxLength={80} onChange={(event) => setName(event.target.value)} /></label>
@@ -1748,10 +1748,10 @@ function Account({
           )}
         </form>
         <div className="account-side">
-          <article className="panel plan-card"><span className="eyebrow">Current plan</span><div><h3>{profile.plan === 'free' ? 'Free' : profile.plan === 'builder' ? 'Builder' : 'Operator'}</h3><span className="plan-live"><i /> active</span></div><p>{profile.plan === 'free' ? 'Five prompts and three enhancements each day.' : `Access active${profile.plan_expires_at ? ` until ${new Date(profile.plan_expires_at).toLocaleDateString('en-NG')}` : ''}.`}</p><RoiLine userId={user?.id ?? null} plan={profile.plan === 'free' ? 'builder' : profile.plan} />{(BILLING_LIVE || profile.plan !== 'free') && <button className="button button-secondary" onClick={onUpgrade}>{profile.plan === 'free' ? 'Explore plans' : 'Manage access'}</button>}</article>
+          <article className="panel plan-card"><div><h3>{profile.plan === 'free' ? 'Free' : profile.plan === 'builder' ? 'Builder' : 'Operator'}</h3><span className="plan-live"><i /> active</span></div><p>{profile.plan === 'free' ? 'Five prompts and three enhancements each day.' : `Access active${profile.plan_expires_at ? ` until ${new Date(profile.plan_expires_at).toLocaleDateString('en-NG')}` : ''}.`}</p><RoiLine userId={user?.id ?? null} plan={profile.plan === 'free' ? 'builder' : profile.plan} />{(BILLING_LIVE || profile.plan !== 'free') && <button className="button button-secondary" onClick={onUpgrade}>{profile.plan === 'free' ? 'Explore plans' : 'Manage access'}</button>}</article>
           <Businesses profile={profile} userId={user?.id ?? null} notify={notify} onSwitched={onSwitched} onBuySlot={onBuySlot} buying={buyingSlot} />
           <article className="panel data-card">
-            <span className="eyebrow">Preferences</span>
+            
             {user && (
               <label className="consent-check">
                 <input type="checkbox" checked={!profile.digest_opt_out} onChange={async (event) => {
@@ -1785,7 +1785,7 @@ function Account({
           </article>
           {refund?.eligible && (
             <article className="panel data-card">
-              <span className="eyebrow">7-day guarantee</span>
+              
               <h3>Not working for you?</h3>
               <p>You can get a full refund of ₦{(refund.amount / 100).toLocaleString('en-NG')} until {new Date(refund.deadline).toLocaleDateString('en-NG', { day: 'numeric', month: 'long' })}. Once per account. <a href="/refunds" target="_blank" rel="noopener">Refund policy</a></p>
               {refundOpen ? (
@@ -1803,7 +1803,7 @@ function Account({
           )}
           {user && (
             <article className="panel data-card">
-              <span className="eyebrow">Your data</span>
+              
               <h3>Download or delete</h3>
               <p>Get a copy of everything Nurj holds about you, or delete your account and data for good. Payment records are kept without your name for tax.</p>
               <div className="account-actions">
@@ -1847,7 +1847,7 @@ function Upgrade({
   return (
     <main className="focus-shell upgrade-shell">
       <div className="focus-top"><Brand /><button className="button button-ghost button-small" onClick={onBack}><ArrowLeft size={15} /> Back</button></div>
-      <section className="upgrade-heading"><span className="eyebrow">Nurj access</span><h1>More movement. Less friction.</h1><p>{BILLING_LIVE ? 'Choose the level that matches how often Nurj needs to work alongside the business.' : 'Paid plans open soon. Until then, keep building on Free; your daily limits reset every morning.'}</p></section>
+      <section className="upgrade-heading"><h1>More movement. Less friction.</h1><p>{BILLING_LIVE ? 'Choose the level that matches how often Nurj needs to work alongside the business.' : 'Paid plans open soon. Until then, keep building on Free; your daily limits reset every morning.'}</p></section>
       <section className="pricing-grid">
         <PlanCard name="Free" price="₦0" description="Test the operating system and build a daily execution habit." features={['5 prompt architectures daily', '3 prompt enhancements daily', 'Free stage playbooks', 'Local guest exploration']} active={currentPlan === 'free'} />
         <PlanCard name="Builder" price="₦10,000" suffix="30 days" description="For a founder actively building pipeline, offers and content." features={['Unlimited prompt architectures and enhancements*', '10 prompt runs a day', '200 saved prompts', '1 business (add more for ₦5,000 each)']} featured active={currentPlan === 'builder'} busy={busy === 'builder'} onChoose={BILLING_LIVE ? () => onChoose('builder') : undefined} />
@@ -1893,7 +1893,7 @@ function CopyButton({ text, notify, primary = false }: { text: string; notify: (
 }
 
 function IntelligenceLoader() {
-  return <div className="intelligence-loader"><div className="loader-orbit"><Sparkles size={20} /></div><strong>Nurj is structuring the intelligence.</strong><p>Role · Context · Format · Constraint · Next action</p><div className="loader-lines"><i /><i /><i /><i /></div></div>;
+  return <div className="intelligence-loader"><div className="loader-orbit"><Sparkles size={20} /></div><strong>Nurj is structuring the intelligence.</strong><p>Role, context, format, constraint, next action</p><div className="loader-lines"><i /><i /><i /><i /></div></div>;
 }
 
 function RunPanel({
