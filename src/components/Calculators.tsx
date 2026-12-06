@@ -304,7 +304,7 @@ function QuitNumber() {
       <div className="calc-result">
         <strong>Your quit number: {naira(result.target)} profit a month</strong>
         <span>{result.gap > 0 ? `You are ${naira(result.gap)} a month away.` : 'Your business already clears it.'} Also save {naira(result.savings)} first to cover {n(months)} months of living costs.</span>
-        <div className="calc-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(result.progress * 100)} aria-label="Progress to your quit number"><i style={{ width: `${result.progress * 100}%` }} /></div>
+        <div className="calc-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(result.progress * 100)} aria-label="Progress to your quit number"><i style={{ transform: `scaleX(${result.progress})` }} /></div>
         <small>{percent(result.progress * 100)} of the way there</small>
       </div>
     </div>

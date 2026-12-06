@@ -697,7 +697,7 @@ function Landing({
       <section className="hero">
         <div className="hero-copy">
           <div className="signal-pill"><Orbit size={14} /> Built for how Nigerian businesses actually move</div>
-          <h1>Build the business.<br /><em>Not just the prompt.</em></h1>
+          <h1>Build the business.<br /><span className="accent">Not just the prompt.</span></h1>
           <p>
             Nurj reads where your side hustle is, identifies the constraint, and turns your next move into precise AI execution.
           </p>
@@ -720,7 +720,7 @@ function Landing({
         <div className="hero-product">
           <div className="product-window">
             <div className="window-topbar">
-              <div className="window-dots"><i /><i /><i /></div>
+              
               <span>nurj / command</span>
               <div className="live-chip"><i /> live</div>
             </div>
@@ -737,7 +737,7 @@ function Landing({
                   <div className="score-ring">38</div>
                 </div>
                 <div className="command-card-preview">
-                  <div className="preview-label"><Zap size={13} /> Highest-leverage move</div>
+                  
                   <h4>Send five specific outreach messages.</h4>
                   <p>Not more content. Not a new logo. Start five buyer conversations.</p>
                   <button>Generate execution prompt <ArrowRight size={14} /></button>
@@ -823,7 +823,7 @@ function Quiz({
     return (
       <main className="focus-shell">
         <div className="focus-top"><Brand /><span>Your business</span></div>
-        <div className="quiz-progress"><i style={{ width: '100%' }} /></div>
+        <div className="quiz-progress"><i style={{ transform: 'scaleX(1)' }} /></div>
         <form
           className="quiz-card"
           onSubmit={(event) => {
@@ -856,7 +856,7 @@ function Quiz({
   return (
     <main className="focus-shell">
       <div className="focus-top"><Brand /><span>Signal scan · {index + 1}/{QUIZ.length}</span></div>
-      <div className="quiz-progress"><i style={{ width: `${((index + 1) / QUIZ.length) * 100}%` }} /></div>
+      <div className="quiz-progress"><i style={{ transform: `scaleX(${(index + 1) / QUIZ.length})` }} /></div>
       <section className="quiz-card">
         <button className="icon-button" onClick={back} aria-label="Back"><ArrowLeft size={18} /></button>
         <div className="quiz-number">0{index + 1}</div>
@@ -889,7 +889,7 @@ function ResultScreen({ stageKey, onContinue }: { stageKey: StageKey; onContinue
         <div className="stage-orbit"><div><span>Stage {stage.number}</span><strong>{stage.label}</strong></div></div>
         <div className="result-copy">
           <span className="eyebrow">{stage.eyebrow}</span>
-          <h1>Your business is in its <em>{stage.label}</em> era.</h1>
+          <h1>Your business is in its <span className="accent">{stage.label}</span> era.</h1>
           <p>{stage.description}</p>
           <blockquote>{stage.signal}</blockquote>
           <div className="first-move">
@@ -1208,7 +1208,7 @@ function PromptStudio({
           // Network or model failure — fall back to the local scaffold rather
           // than showing a stranger nothing at all.
           nextResult = {
-            title: `${goal} — execution prompt`,
+            title: `${goal}: execution prompt`,
             prompt: localPrompt({ goal, business, customer, context, mentor, stage: profile.stage ?? 'launch' }),
             why_it_works: 'It gives the AI a specific role, commercial context, a concrete output and a short execution horizon.',
             next_action: 'Copy the prompt into your preferred AI tool and complete the output today.',
@@ -1341,7 +1341,7 @@ function PromptStudio({
                   <SavedSnippets kind="mentor" value={mentor} maxLength={1500} userId={userId} onPick={setMentor} notify={notify} />
                 </div>
               </div>
-              <div className="context-summary"><Gauge size={17} /><div><strong>Context quality</strong><span>{business && customer ? context ? 'High signal' : 'Good foundation' : 'Needs required details'}</span></div><i style={{ width: business && customer ? context ? '92%' : '68%' : '20%' }} /></div>
+              <div className="context-summary"><Gauge size={17} /><div><strong>Context quality</strong><span>{business && customer ? context ? 'High signal' : 'Good foundation' : 'Needs required details'}</span></div><i style={{ transform: `scaleX(${business && customer ? context ? 0.92 : 0.68 : 0.2})` }} /></div>
               {wall === 'quota' && (
                 <UpgradeWall
                   title="You have used today's five free prompts."
@@ -1354,7 +1354,7 @@ function PromptStudio({
               {wall === 'guest' && (
                 <UpgradeWall
                   title="That was your free preview."
-                  body="Sign in with Google to keep generating — the free plan gives you five prompt architectures every day, and your history is saved."
+                  body="Sign in with Google to keep generating. The free plan gives you five prompt architectures every day, and your history is saved."
                   actionLabel="Continue with Google"
                   onAction={onSignIn}
                   onDismiss={() => setWall('none')}
@@ -1996,7 +1996,7 @@ function RunPanel({
           <button className="button button-small button-ghost" onClick={() => void answer(false)}>It didn't work</button>
         </div>
       )}
-      {answered === 'yes' && <div className="outcome-ask done"><Check size={14} /> Thanks — this is what makes the next prompt sharper.</div>}
+      {answered === 'yes' && <div className="outcome-ask done"><Check size={14} /> Thanks, this is what makes the next prompt sharper.</div>}
       {answered === 'no' && !fixed && (
         <div className="fix-panel">
           <label><span>What went wrong? One line is enough.</span>
@@ -2061,7 +2061,7 @@ function PaymentBanner({
   return (
     <div className={`payment-banner ${state}`}>
       {state === 'verifying' ? (
-        <><ShieldCheck size={16} /><span>Confirming your payment with Paystack — this can take a moment.</span></>
+        <><ShieldCheck size={16} /><span>Confirming your payment with Paystack. This can take a moment.</span></>
       ) : (
         <>
           <ShieldCheck size={16} />
