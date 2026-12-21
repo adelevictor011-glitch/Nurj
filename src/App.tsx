@@ -697,7 +697,7 @@ function Landing({
       <section className="hero">
         <div className="hero-copy">
           <div className="signal-pill"><Orbit size={14} /> Built for how Nigerian businesses actually move</div>
-          <h1>Build the business.<br /><em>Not just the prompt.</em></h1>
+          <h1>Find your next business move.<br /><em>Get the prompt that does it.</em></h1>
           <p>
             Nurj reads where your side hustle is, identifies the constraint, and turns your next move into precise AI execution.
           </p>
@@ -712,7 +712,7 @@ function Landing({
           <ConsentCheckbox checked={consented} onChange={(value) => { onConsent(value); if (value) setNudge(false); }} />
           {nudge && !consented && <p className="consent-nudge" role="alert">Tick the box to agree to the Terms and Privacy Policy first.</p>}
           <p className="hero-microcopy">
-            <ShieldCheck size={14} /> Five questions. One clear move. No credit card.
+            <ShieldCheck size={14} /> Five questions to your first move. Free to start; paid plans from ₦10,000 for 30 days.
             {!configured && <span className="demo-note"> Demo mode is active until Supabase is configured.</span>}
           </p>
         </div>
@@ -722,7 +722,7 @@ function Landing({
             <div className="window-topbar">
               <div className="window-dots"><i /><i /><i /></div>
               <span>nurj / command</span>
-              <div className="live-chip"><i /> live</div>
+              <div className="live-chip">Example</div>
             </div>
             <div className="window-body">
               <div className="mini-sidebar">
@@ -733,13 +733,13 @@ function Landing({
               </div>
               <div className="mini-dashboard">
                 <div className="mini-head">
-                  <div><small>Monday signal</small><h3>One move. Done properly.</h3></div>
+                  <div><small>Monday signal</small><h3>This week's move</h3></div>
                   <div className="score-ring">38</div>
                 </div>
                 <div className="command-card-preview">
                   <div className="preview-label"><Zap size={13} /> Highest-leverage move</div>
                   <h4>Send five specific outreach messages.</h4>
-                  <p>Not more content. Not a new logo. Start five buyer conversations.</p>
+                  <p>Five real buyer conversations will teach you more this week than new content or a new logo.</p>
                   <button>Generate execution prompt <ArrowRight size={14} /></button>
                 </div>
                 <div className="mini-grid">
