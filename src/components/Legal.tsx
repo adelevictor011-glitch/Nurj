@@ -7,6 +7,7 @@ export function LegalLinks() {
       <a href="/terms" target="_blank" rel="noopener">Terms</a>
       <a href="/privacy" target="_blank" rel="noopener">Privacy</a>
       <a href="/refunds" target="_blank" rel="noopener">Refunds</a>
+      <a href={`https://wa.me/2349122503132?text=${encodeURIComponent('Hi, I have a question about Nurj.')}`} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
     </nav>
   );
 }
