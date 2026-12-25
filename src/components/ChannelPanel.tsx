@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api, type ChannelResult } from '../lib/api';
 import { CHANNELS, CHANNEL_BY_KEY } from '../lib/channels';
 import { exportPdf, exportWord } from '../lib/exportDoc';
+import { toPlainText } from '../lib/markdownBlocks';
 
 /**
  * Channel-ready output (roadmap feature 15): reshape a result for one
@@ -10,6 +11,7 @@ import { exportPdf, exportWord } from '../lib/exportDoc';
  */
 export function ChannelPanel({
   text,
+  brief,
   title,
   authenticated,
   ask,
@@ -17,6 +19,7 @@ export function ChannelPanel({
   notify,
 }: {
   text: string;
+  brief: string;
   title: string;
   authenticated: boolean;
   ask: (label: string, action: () => void) => void;
@@ -38,10 +41,10 @@ export function ChannelPanel({
     ask(`Make it ${spec.group}-ready`, async () => {
       setBusy(true);
       try {
-        const next = await api.channel(text, channel);
+        const next = await api.channel(text, channel, brief);
         setResult(next);
-        setDraft(next.text);
-        setSubject(next.subject);
+        setDraft(toPlainText(next.text));
+        setSubject(toPlainText(next.subject));
         if (next.remaining !== undefined) onRemaining?.(next.remaining);
       } catch (error) {
         notify(error instanceof Error ? error.message : 'Nurj could not reshape this.');

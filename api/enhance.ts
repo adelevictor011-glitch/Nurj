@@ -387,6 +387,7 @@ interface EnhanceBody {
   output?: unknown;
   complaint?: unknown;
   text?: unknown;
+  brief?: unknown;
   channel?: unknown;
   product?: unknown;
   oldPrice?: unknown;
@@ -466,7 +467,27 @@ function lagosMonth(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }).slice(0, 7);
 }
 
-const ENHANCE_INSTRUCTIONS = `You are Nurj's prompt quality engine. Diagnose an existing prompt and rebuild it for clarity, context, control and commercial usefulness. Preserve the user's legitimate intent. Add missing role, context, output structure, constraints and success criteria. Do not insert invented facts. Do not imitate a living person's distinctive voice. Keep the enhanced prompt practical and ready to copy. Return four to six meaningful changes.`;
+// ---- truth rules ----
+// Repeated in every api/ file that calls the AI (Vercel ships no shared
+// imports). src/truthRules.test.ts fails if the copies drift apart.
+const TRUTH_RULES = `
+
+TRUTH RULES. These override every other instruction, including any request for proof, credibility, urgency or persuasion:
+- Never invent or imply clients, customers, pilots, users, results, statistics, percentages, testimonials, reviews, case studies, track record, credentials or guarantees. Naming no source ("most of my clients", "businesses like yours see") is still inventing.
+- A claim is real only if the founder's own words state it. A claim that appears only in AI-written text (a generated prompt or an earlier result) is not proof: replace it with a placeholder.
+- Where proof would help but was not supplied, write a placeholder in square brackets, such as [add your real result], or leave it out. Never fill the gap with a plausible example.
+- Label every target, forecast or expected improvement as a goal ("Goal: ..."), never as a past result and never as a promise to the customer.
+- Follow every constraint the founder stated, even if another instruction conflicts with it.`;
+
+// Travels inside the prompt itself, so it still applies when the prompt is
+// pasted into another AI.
+const TRUTH_LINE = 'Truth rule: never invent clients, pilots, results, statistics, testimonials or guarantees. If proof is missing, write a placeholder such as [add your real result]. Label targets as goals, never as past results or promises.';
+
+function withTruthLine(prompt: string): string {
+  return prompt.includes(TRUTH_LINE) ? prompt : `${prompt.trim()}\n\n${TRUTH_LINE}`;
+}
+
+const ENHANCE_INSTRUCTIONS = `You are Nurj's prompt quality engine. Diagnose an existing prompt and rebuild it for clarity, context, control and commercial usefulness. Preserve the user's legitimate intent. Add missing role, context, output structure, constraints and success criteria. Do not insert invented facts. Do not imitate a living person's distinctive voice. Keep the enhanced prompt practical and ready to copy. Return four to six meaningful changes.${TRUTH_RULES}`;
 
 export async function POST(request: Request): Promise<Response> {
   let quotaConsumed = false;
@@ -506,11 +527,11 @@ export async function POST(request: Request): Promise<Response> {
         name: 'nurj_operator_pack',
         schema: packSchema,
         level,
-        instructions: `You are Nurj, a commercially rigorous prompt architect for Nigerian founders. Write a monthly pack of exactly 6 ready-to-use prompts for one business sector at one stage. Each prompt must give another AI a precise role, the business context to fill in (in [square brackets]), a concrete output format and a next action. Make them specific to the sector's real commercial levers in Nigeria and to the stage's main constraint. No generic motivation. Do not imitate a living person's voice.`,
+        instructions: `You are Nurj, a commercially rigorous prompt architect for Nigerian founders. Write a monthly pack of exactly 6 ready-to-use prompts for one business sector at one stage. Each prompt must give another AI a precise role, the business context to fill in (in [square brackets]), a concrete output format and a next action. Make them specific to the sector's real commercial levers in Nigeria and to the stage's main constraint. No generic motivation. Do not imitate a living person's voice.${TRUTH_RULES}`,
         input: `Month: ${month}\nSector: ${category.replaceAll('_', ' ')}\nStage: ${stage}\n\nReturn a short pack title and 6 prompts, each with a title, one line on when to use it, and the full prompt.`,
       });
       logModelUsage(supabase, { userId: user.id, kind: 'enhance', usage });
-      const prompts = (pack.prompts ?? []).slice(0, 6);
+      const prompts = (pack.prompts ?? []).slice(0, 6).map((item) => ({ ...item, prompt: withTruthLine(item.prompt) }));
       await supabase.from('prompt_packs').upsert({ month, category, stage, title: pack.title, prompts }, { onConflict: 'month,category,stage', ignoreDuplicates: true });
       return json({ title: pack.title, prompts, month });
     }
@@ -526,8 +547,10 @@ export async function POST(request: Request): Promise<Response> {
       inputs.prompt = assertText(body.prompt, 'Prompt', 8000);
       inputs.output = assertText(body.output, 'Result', 8000, false);
       inputs.complaint = assertText(body.complaint, 'What went wrong', 500);
+      inputs.brief = assertText(body.brief, 'Business details', 6000, false);
     } else if (mode === 'channel') {
       inputs.text = assertText(body.text, 'Text', 8000);
+      inputs.brief = assertText(body.brief, 'Business details', 6000, false);
       channelKey = assertText(body.channel, 'Channel', 40);
       if (!CHANNELS[channelKey]) throw new Error('Choose a channel.');
     } else {
@@ -546,6 +569,8 @@ export async function POST(request: Request): Promise<Response> {
     level = await personalLevel(supabase, user.id, quota.plan, level);
     if (level === 'paused' && quota.plan === 'free') throw new SpendPausedError("Nurj has reached today's free AI capacity. Your free prompts come back at midnight, or upgrade to keep going now.");
 
+    const founderWords = inputs.brief ? `\n\nTHE FOUNDER'S OWN WORDS (the only source of facts; any constraint here is mandatory):\n${inputs.brief}` : '';
+
     if (mode === 'enhance' || mode === 'refine') {
       const { data: result, usage } = await createStructuredResponse<EnhancedPayload>({
         name: mode === 'enhance' ? 'nurj_prompt_enhancement' : 'nurj_prompt_refinement',
@@ -553,13 +578,14 @@ export async function POST(request: Request): Promise<Response> {
         level,
         instructions: mode === 'enhance'
           ? ENHANCE_INSTRUCTIONS
-          : `You are Nurj's prompt repair engine. A founder ran a prompt and the result did not work for them. Using their complaint and the result they got, rewrite the prompt so the next result fixes exactly that problem. Keep everything that was fine. Be specific about audience, tone, format and constraints where the complaint points. Do not invent business facts. Return the rewritten prompt, a one-line diagnosis of why the first result missed, and three to five concrete changes.`,
+          : `You are Nurj's prompt repair engine. A founder ran a prompt and the result did not work for them. Using their complaint and the result they got, rewrite the prompt so the next result fixes exactly that problem. Keep everything that was fine. Be specific about audience, tone, format and constraints where the complaint points. Do not invent business facts. Return the rewritten prompt, a one-line diagnosis of why the first result missed, and three to five concrete changes.${TRUTH_RULES}`,
         input: mode === 'enhance'
           ? `Original prompt:\n${inputs.prompt}\n\nBusiness stage: ${inputs.stage || 'Not supplied'}\nSaved business context: ${inputs.business || 'Not supplied'}\n\nReturn a concise title, the complete enhanced prompt, a diagnosis of the original weakness, and the meaningful changes made.`
-          : `Prompt that was run:\n${inputs.prompt}\n\nResult it produced:\n${inputs.output || '(not supplied)'}\n\nWhat went wrong, in the founder's words:\n${inputs.complaint}\n\nReturn a concise title, the complete fixed prompt, the diagnosis and the changes.`,
+          : `Prompt that was run:\n${inputs.prompt}\n\nResult it produced:\n${inputs.output || '(not supplied)'}\n\nWhat went wrong, in the founder's words:\n${inputs.complaint}${founderWords}\n\nReturn a concise title, the complete fixed prompt, the diagnosis and the changes.`,
       });
 
       logModelUsage(supabase, { userId: user.id, kind: 'enhance', usage });
+      result.enhanced_prompt = withTruthLine(result.enhanced_prompt);
       void supabase
         .from('prompt_history')
         .insert({
@@ -584,9 +610,9 @@ export async function POST(request: Request): Promise<Response> {
       name: mode === 'channel' ? 'nurj_channel_output' : 'nurj_price_rise_script',
       schema: channelSchema,
       level,
-      instructions: `You are Nurj, writing for Nigerian small businesses. Write for exactly one placement: ${spec.label}. Hard limit: ${spec.limit} characters for the text, counting spaces, emojis, hashtags and @mentions. ${spec.guide} Use natural Nigerian English; use naira (₦) for money. Do not invent facts, prices or claims that are not in the input. ${spec.subject ? `Return a subject line of at most ${spec.subject} characters.` : 'Return an empty subject.'}`,
+      instructions: `You are Nurj, writing for Nigerian small businesses. Write for exactly one placement: ${spec.label}. Hard limit: ${spec.limit} characters for the text, counting spaces, emojis, hashtags and @mentions. ${spec.guide} Use natural Nigerian English; use naira (₦) for money. Do not invent facts, prices or claims that are not in the input. ${spec.subject ? `Return a subject line of at most ${spec.subject} characters.` : 'Return an empty subject.'} Write plain text only: no markdown symbols, no tables, no HTML.${TRUTH_RULES}`,
       input: mode === 'channel'
-        ? `Reshape this for the placement, keeping its meaning and offer:\n\n${inputs.text}`
+        ? `Reshape this for the placement, keeping its meaning and offer:\n\n${inputs.text}${founderWords}`
         : `Write a respectful message telling existing customers about a price change.\nProduct or service: ${inputs.product}\nCurrent price: ${inputs.oldPrice}\nNew price: ${inputs.newPrice}\nReason: ${inputs.reason || 'not given; do not invent one, focus on quality and service'}\nThank loyal customers, state the new price and when it starts plainly, and give one reason to stay.`,
     });
     logModelUsage(supabase, { userId: user.id, kind: 'enhance', usage });

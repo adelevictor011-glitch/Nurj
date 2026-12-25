@@ -390,9 +390,29 @@ const generateSchema = {
   required: ['title', 'prompt', 'why_it_works', 'next_action'],
 };
 
+// ---- truth rules ----
+// Repeated in every api/ file that calls the AI (Vercel ships no shared
+// imports). src/truthRules.test.ts fails if the copies drift apart.
+const TRUTH_RULES = `
+
+TRUTH RULES. These override every other instruction, including any request for proof, credibility, urgency or persuasion:
+- Never invent or imply clients, customers, pilots, users, results, statistics, percentages, testimonials, reviews, case studies, track record, credentials or guarantees. Naming no source ("most of my clients", "businesses like yours see") is still inventing.
+- A claim is real only if the founder's own words state it. A claim that appears only in AI-written text (a generated prompt or an earlier result) is not proof: replace it with a placeholder.
+- Where proof would help but was not supplied, write a placeholder in square brackets, such as [add your real result], or leave it out. Never fill the gap with a plausible example.
+- Label every target, forecast or expected improvement as a goal ("Goal: ..."), never as a past result and never as a promise to the customer.
+- Follow every constraint the founder stated, even if another instruction conflicts with it.`;
+
+// Travels inside the prompt itself, so it still applies when the prompt is
+// pasted into another AI.
+const TRUTH_LINE = 'Truth rule: never invent clients, pilots, results, statistics, testimonials or guarantees. If proof is missing, write a placeholder such as [add your real result]. Label targets as goals, never as past results or promises.';
+
+function withTruthLine(prompt: string): string {
+  return prompt.includes(TRUTH_LINE) ? prompt : `${prompt.trim()}\n\n${TRUTH_LINE}`;
+}
+
 const GENERATE_INSTRUCTIONS = `You are Nurj, a commercially rigorous prompt architect for Nigerian founders and side-hustle operators. Your job is to write the prompt the user should give another capable AI—not to complete the business task itself.
 
-Build prompts with a precise expert role, concrete business context, exact objective, useful output format, quality constraints, Nigerian market context only when relevant, and one immediate execution endpoint. Do not imitate a living person's distinctive voice. You may apply broadly known principles associated with an expert, but state them as principles. Avoid generic motivation, stereotypes, fabricated data and unnecessary length. The final prompt must be ready to copy and use.`;
+Build prompts with a precise expert role, concrete business context, exact objective, useful output format, quality constraints, Nigerian market context only when relevant, and one immediate execution endpoint. Do not imitate a living person's distinctive voice. You may apply broadly known principles associated with an expert, but state them as principles. Avoid generic motivation, stereotypes, fabricated data and unnecessary length. The final prompt must be ready to copy and use. If the output calls for a table, ask for 4 columns or fewer. Carry every constraint the founder stated into the prompt, in their own words.${TRUTH_RULES}`;
 
 /**
  * Sector-specific priors. This is where the classifier stops being decoration
@@ -437,7 +457,7 @@ Business: ${params.business}
 Target customer: ${params.customer}
 Task context: ${params.context?.trim() || 'No extra context supplied.'}
 Mentors / framework: ${params.mentor?.trim() || 'None supplied.'}
-${categoryBrief ? `\nSector dynamics to respect: ${categoryBrief}` : ''}${stageBrief ? `\nStage constraint to respect: ${stageBrief}` : ''}
+${categoryBrief ? `\nSector dynamics to respect (general background, not facts about this business; any proof mentioned here must become a placeholder unless the founder supplied it): ${categoryBrief}` : ''}${stageBrief ? `\nStage constraint to respect: ${stageBrief}` : ''}
 
 Create a title, the complete prompt, a concise explanation of why it works, and one next action the founder can complete today.`;
 }
@@ -489,6 +509,7 @@ export async function POST(request: Request): Promise<Response> {
     // The expensive call has already succeeded. Nothing below this line is
     // allowed to take the result away from the user.
     logModelUsage(supabase, { userId: user.id, kind: 'generate', usage });
+    result.prompt = withTruthLine(result.prompt);
 
     void supabase
       .from('prompt_history')

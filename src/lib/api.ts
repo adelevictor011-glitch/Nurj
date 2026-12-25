@@ -74,19 +74,19 @@ export const api = {
       { method: 'POST', body: JSON.stringify(body) },
       true,
     ),
-  execute: (prompt: string, historyId?: string | null) =>
+  execute: (prompt: string, historyId: string | null, brief: string) =>
     request<{ output: string; remaining: number | null; run_id: string | null }>('/api/execute', {
       method: 'POST',
-      body: JSON.stringify({ prompt, historyId: historyId ?? null }),
+      body: JSON.stringify({ prompt, historyId, brief }),
     }),
   recordOutcome: (body: { runId: string | null; historyId?: string | null; worked: boolean; note?: string }) =>
     request<{ recorded: true }>('/api/outcome', { method: 'POST', body: JSON.stringify(body) }),
   enhance: (body: Record<string, unknown>) =>
     request<EnhanceResult>('/api/enhance', { method: 'POST', body: JSON.stringify(body) }),
-  refine: (body: { prompt: string; output: string; complaint: string }) =>
+  refine: (body: { prompt: string; output: string; complaint: string; brief: string }) =>
     request<EnhanceResult>('/api/enhance', { method: 'POST', body: JSON.stringify({ mode: 'refine', ...body }) }),
-  channel: (text: string, channel: string) =>
-    request<ChannelResult>('/api/enhance', { method: 'POST', body: JSON.stringify({ mode: 'channel', text, channel }) }),
+  channel: (text: string, channel: string, brief: string) =>
+    request<ChannelResult>('/api/enhance', { method: 'POST', body: JSON.stringify({ mode: 'channel', text, channel, brief }) }),
   priceScript: (body: { product: string; oldPrice: string; newPrice: string; reason: string; channel: string }) =>
     request<ChannelResult>('/api/enhance', { method: 'POST', body: JSON.stringify({ mode: 'script', ...body }) }),
   pack: () => request<PromptPack>('/api/enhance', { method: 'POST', body: JSON.stringify({ mode: 'pack' }) }),

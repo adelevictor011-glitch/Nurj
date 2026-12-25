@@ -346,6 +346,18 @@ async function callModel(params: { level: SpendLevel; system: string; user: stri
   throw new UpstreamError('Nurj could not reach the AI right now. Please try again in a moment.');
 }
 
+// ---- truth rules ----
+// Repeated in every api/ file that calls the AI (Vercel ships no shared
+// imports). src/truthRules.test.ts fails if the copies drift apart.
+const TRUTH_RULES = `
+
+TRUTH RULES. These override every other instruction, including any request for proof, credibility, urgency or persuasion:
+- Never invent or imply clients, customers, pilots, users, results, statistics, percentages, testimonials, reviews, case studies, track record, credentials or guarantees. Naming no source ("most of my clients", "businesses like yours see") is still inventing.
+- A claim is real only if the founder's own words state it. A claim that appears only in AI-written text (a generated prompt or an earlier result) is not proof: replace it with a placeholder.
+- Where proof would help but was not supplied, write a placeholder in square brackets, such as [add your real result], or leave it out. Never fill the gap with a plausible example.
+- Label every target, forecast or expected improvement as a goal ("Goal: ..."), never as a past result and never as a promise to the customer.
+- Follow every constraint the founder stated, even if another instruction conflicts with it.`;
+
 /**
  * Runs the architected prompt and returns the actual work product.
  *
@@ -365,9 +377,10 @@ export async function POST(request: Request): Promise<Response> {
     userId = user.id;
     quotaClient = supabase;
 
-    const body = await readJson<{ prompt?: unknown; historyId?: unknown }>(request);
+    const body = await readJson<{ prompt?: unknown; historyId?: unknown; brief?: unknown }>(request);
     const prompt = assertText(body.prompt, 'Prompt', 8000);
     const historyId = assertText(body.historyId, 'History reference', 60, false);
+    const brief = assertText(body.brief, 'Business details', 6000, false);
 
     // Roadmap feature 4: Builder includes 10 runs a day; Operator is uncapped
     // (still inside the 150-a-day fair-use ceiling).
@@ -393,8 +406,10 @@ export async function POST(request: Request): Promise<Response> {
       level,
       json: false,
       system:
-        'You are executing a prompt written by a Nigerian founder inside their business tool. Produce the finished work product the prompt asks for — not advice about how to produce it, and not a restatement of the prompt. Be specific and commercially usable. Use naira, WhatsApp, Instagram and local market context only where it materially improves the output. State any assumption you had to make in one short line at the end.',
-      user: prompt,
+        'You are executing a prompt written by a Nigerian founder inside their business tool. Produce the finished work product the prompt asks for — not advice about how to produce it, and not a restatement of the prompt. Be specific and commercially usable. Use naira, WhatsApp, Instagram and local market context only where it materially improves the output. State any assumption you had to make in one short line at the end. Format with simple markdown and no HTML tags. Any table must have 4 columns or fewer with short cells, even if the prompt asks for more: split or merge columns instead.' + TRUTH_RULES,
+      user: brief
+        ? `${prompt}\n\n---\nTHE FOUNDER'S OWN WORDS (the only source of facts; any constraint here is mandatory and wins over the prompt above):\n${brief}`
+        : prompt,
     });
 
     logModelUsage(supabase, {

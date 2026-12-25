@@ -52,6 +52,8 @@ import { SectorInsightsCard, goalWinRate } from './components/SectorInsights';
 import { useUsageConfirm } from './components/UsageConfirm';
 import { SaveToLibrary } from './components/SaveToLibrary';
 import { ChannelPanel } from './components/ChannelPanel';
+import { RichText } from './components/RichText';
+import { toPlainText } from './lib/markdownBlocks';
 import { Library } from './components/Library';
 import { WinLog, RoiLine } from './components/WinLog';
 import { Businesses } from './components/Businesses';
@@ -699,7 +701,7 @@ function Landing({
           <div className="signal-pill"><Orbit size={14} /> Built for how Nigerian businesses actually move</div>
           <h1>Build the business.<br /><em>Not just the prompt.</em></h1>
           <p>
-            Nurj reads where your side hustle is, identifies the constraint, and turns your next move into precise AI execution.
+            Nurj reads where your business is, identifies the constraint, and turns your next move into precise AI execution.
           </p>
           <div className="hero-actions">
             <button className="button button-primary" onClick={guard(onGuest)}>
@@ -1371,7 +1373,7 @@ function PromptStudio({
                 <>
                   <div className="prompt-output-box"><div className="output-toolbar"><span><Sparkles size={14} /> Nurj prompt</span><CopyButton text={result.prompt} notify={notify} /></div><pre>{result.prompt}</pre></div>
                   <div className="output-insight-grid"><div><span>Why it works</span><p>{result.why_it_works}</p></div><div><span>Next action</span><p>{result.next_action}</p></div></div>
-                  {authenticated && <RunPanel prompt={result.prompt} historyId={historyId} userId={userId} businessId={profile.active_business_id} ask={ask} notify={notify} onUsage={(remaining) => onUsage({ ...usage, prompt: { ...usage.prompt, used: usage.prompt.used + 1, remaining } })} />}
+                  {authenticated && <RunPanel prompt={result.prompt} brief={`Goal: ${goal}\nBusiness: ${business}\nTarget customer: ${customer}\nTask context: ${context}\nMentors / framework: ${mentor}`} historyId={historyId} userId={userId} businessId={profile.active_business_id} ask={ask} notify={notify} onUsage={(remaining) => onUsage({ ...usage, prompt: { ...usage.prompt, used: usage.prompt.used + 1, remaining } })} />}
                   <div className="canvas-footer"><button className="button button-ghost" onClick={reset}>Build another</button><SaveToLibrary prompt={result.prompt} defaultTitle={result.title} source="generated" userId={userId} businessId={profile.active_business_id} notify={notify} /><ShareButton text={result.prompt} title={result.title} /><CopyButton text={result.prompt} notify={notify} primary /></div>
                 </>
               )}
@@ -1422,7 +1424,7 @@ function Enhancer({
         await new Promise((resolve) => window.setTimeout(resolve, 850));
         next = {
           title: 'Commercially stronger prompt',
-          enhanced_prompt: `You are a commercially-minded strategist with deep experience in the relevant Nigerian market.\n\nBusiness context: [Describe the business, customer and current situation.]\n\nTask: ${input.trim()}\n\nProduce a specific, usable result. State assumptions, avoid generic advice, include an appropriate format, and prioritise the one action most likely to create revenue or validated learning. Use Nigerian context only where relevant.\n\nEnd with a concrete next step that can be completed within 30 minutes.`,
+          enhanced_prompt: `You are a commercially-minded strategist with deep experience in the relevant Nigerian market.\n\nBusiness context: [Describe the business, customer and current situation.]\n\nTask: ${input.trim()}\n\nProduce a specific, usable result. State assumptions, avoid generic advice, include an appropriate format, and prioritise the one action most likely to create revenue or validated learning. Use Nigerian context only where relevant. Never invent clients, results, statistics, testimonials or guarantees; if proof is missing, write a placeholder such as [add your real result]. Label targets as goals, never as past results.\n\nEnd with a concrete next step that can be completed within 30 minutes.`,
           diagnosis: 'The original request identifies a task but does not define the role, business context, output structure or success condition.',
           changes: ['Added an expert lens', 'Added missing context placeholders', 'Defined quality constraints', 'Added a concrete execution endpoint'],
           remaining: Math.max(0, (usage.enhance.remaining ?? 3) - 1),
@@ -1888,8 +1890,16 @@ function UsagePill({ used, limit, label }: { used: number; limit: number | null;
   return <div className="usage-pill"><span>{used}/{limit ?? '∞'}</span><div><strong>{label}</strong><small>{limit === null ? 'Unlimited access' : `${Math.max(0, limit - used)} remaining`}</small></div></div>;
 }
 
-function CopyButton({ text, notify, primary = false }: { text: string; notify: (message: string) => void; primary?: boolean }) {
-  return <button className={primary ? 'button button-primary' : 'copy-button'} onClick={() => { void navigator.clipboard.writeText(text); notify('Prompt copied.'); }}><Copy size={14} /> Copy prompt</button>;
+function CopyButton({ text, notify, primary = false, noun = 'prompt' }: { text: string; notify: (message: string) => void; primary?: boolean; noun?: 'prompt' | 'result' }) {
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      notify(noun === 'prompt' ? 'Prompt copied.' : 'Result copied.');
+    } catch {
+      notify('Could not copy. Select the text and copy it yourself.');
+    }
+  }
+  return <button className={primary ? 'button button-primary' : 'copy-button'} onClick={() => void copy()}><Copy size={14} /> Copy {noun}</button>;
 }
 
 function IntelligenceLoader() {
@@ -1898,6 +1908,7 @@ function IntelligenceLoader() {
 
 function RunPanel({
   prompt,
+  brief,
   historyId,
   userId,
   businessId,
@@ -1906,6 +1917,7 @@ function RunPanel({
   onUsage,
 }: {
   prompt: string;
+  brief: string;
   historyId: string | null;
   userId: string | null;
   businessId?: string | null;
@@ -1928,7 +1940,7 @@ function RunPanel({
     ask('Run this prompt', async () => {
       setBusy(true);
       try {
-        const result = await api.execute(text, historyId);
+        const result = await api.execute(text, historyId, brief);
         setOutput(result.output);
         setRunId(result.run_id);
         setAnswered(null);
@@ -1959,7 +1971,7 @@ function RunPanel({
     ask('Fix this prompt', async () => {
       setFixing(true);
       try {
-        const result = await api.refine({ prompt: activePrompt, output: output ?? '', complaint: complaint.trim() });
+        const result = await api.refine({ prompt: activePrompt, output: output ?? '', complaint: complaint.trim(), brief });
         setFixed(result);
         onUsage(result.remaining);
       } catch (error) {
@@ -1986,9 +1998,9 @@ function RunPanel({
 
   return (
     <div className="run-output">
-      <div className="output-toolbar"><span><Rocket size={14} /> Result</span><CopyButton text={output} notify={notify} /></div>
-      <pre>{output}</pre>
-      <ChannelPanel text={output} title="Nurj result" authenticated={Boolean(userId)} ask={ask} onRemaining={onUsage} notify={notify} />
+      <div className="output-toolbar"><span><Rocket size={14} /> Result</span><CopyButton text={toPlainText(output)} notify={notify} noun="result" /></div>
+      <RichText text={output} />
+      <ChannelPanel text={output} brief={brief} title="Nurj result" authenticated={Boolean(userId)} ask={ask} onRemaining={onUsage} notify={notify} />
       {answered === null && (
         <div className="outcome-ask">
           <span>Did this actually work?</span>
@@ -2101,7 +2113,7 @@ function PlanExpiryNotice({
 
 function ShareButton({ text, title }: { text: string; title: string }) {
   function share() {
-    const message = `${title}\n\n${text}\n\nBuilt with Nurj`;
+    const message = `${title}\n\n${toPlainText(text)}\n\nBuilt with Nurj`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
   return (
