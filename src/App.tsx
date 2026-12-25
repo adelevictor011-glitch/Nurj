@@ -2146,7 +2146,8 @@ function LibraryScreen({ profile, usage, userId, notify, onUpgrade, onUsage }: {
     <>
       {modal}
       <Library profile={profile} userId={userId} notify={notify} onUpgrade={onUpgrade}
-        renderRun={(prompt) => <RunPanel prompt={prompt} historyId={null} userId={userId} businessId={profile.active_business_id} ask={ask} notify={notify} onUsage={onUsage} />} />
+        // Saved prompts keep no separate context, so the prompt itself carries the user's constraints.
+        renderRun={(prompt) => <RunPanel prompt={prompt} brief="" historyId={null} userId={userId} businessId={profile.active_business_id} ask={ask} notify={notify} onUsage={onUsage} />} />
     </>
   );
 }
