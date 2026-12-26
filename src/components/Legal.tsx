@@ -3,7 +3,8 @@ import { LEGAL_DOCUMENTS, LEGAL_UPDATED, type LegalKey } from '../legal';
 
 export function LegalLinks() {
   return (
-    <nav className="legal-links" aria-label="Legal">
+    <nav className="legal-links" aria-label="Footer">
+      <a href="/blog/">Blog</a>
       <a href="/terms" target="_blank" rel="noopener">Terms</a>
       <a href="/privacy" target="_blank" rel="noopener">Privacy</a>
       <a href="/refunds" target="_blank" rel="noopener">Refunds</a>

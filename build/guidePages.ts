@@ -82,7 +82,9 @@ export function guidePagesPlugin(): Plugin {
     name: 'nurj-guide-pages',
     apply: 'build',
     generateBundle() {
-      const urls: string[] = [`${SITE}/`, `${SITE}/guides/`, `${SITE}/terms`, `${SITE}/privacy`, `${SITE}/refunds`];
+      const urls: string[] = [`${SITE}/`, `${SITE}/guides/`, `${SITE}/terms`, `${SITE}/privacy`, `${SITE}/refunds`,
+        // Hand-written blog posts live in public/blog/; add each new one here.
+        `${SITE}/blog/`, `${SITE}/blog/five-question-idea-filter/`];
       const stageBlocks: string[] = [];
 
       for (const [stageKey, sections] of Object.entries(GUIDES) as Array<[StageKey, typeof GUIDES[StageKey]]>) {

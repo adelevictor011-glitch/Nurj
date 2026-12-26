@@ -30,5 +30,6 @@ Nurj is built for how Nigerian businesses actually sell: WhatsApp, Instagram, re
 ## Links
 
 - [Playbooks](https://nurjai.com/guides/)
+- [Blog](https://nurjai.com/blog/): [The five-question idea filter](https://nurjai.com/blog/five-question-idea-filter/)
 - [Terms](https://nurjai.com/terms), [Privacy](https://nurjai.com/privacy), [Refunds](https://nurjai.com/refunds)
 - Made by Youni Ltd., Lagos, Nigeria
