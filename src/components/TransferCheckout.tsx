@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, CheckCircle2, Clock, Copy, Landmark, Mail, ShieldCheck, X } from 'lucide-react';
+import { Check, CheckCircle2, Clock, Copy, Mail, ShieldCheck, X } from 'lucide-react';
 import { api, type TransferCheckout as Checkout } from '../lib/api';
 import { useDismiss } from '../lib/useDismiss';
 
@@ -135,7 +135,6 @@ export function TransferCheckout({ plan, onClose, onActivated }: { plan: PaidPla
 
           {phase === 'details' && checkout && (
             <motion.div key="details" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              <span className="eyebrow"><Landmark size={13} /> Pay by bank transfer</span>
               <h3 id="transfer-title">{checkout.plan_label}: {naira(checkout.amount_kobo)}</h3>
               <p className="transfer-lead">Card payments are launching soon. For now, transfer directly to our account. Your plan switches on as soon as the money arrives.</p>
               <div className="transfer-details">
