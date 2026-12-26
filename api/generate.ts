@@ -134,9 +134,11 @@ async function refundQuota(supabase: SupabaseClient, userId: string, kind: 'prom
 class QuotaError extends Error {}
 
 /**
- * Fire-and-forget cost logging. Never allowed to fail a user-facing request.
+ * Records AI spend. Await it: Vercel can freeze the function once the reply is
+ * sent, and a lost row makes the daily budget undercount. A failed or slow save
+ * (3s cap) is logged and never fails the request.
  */
-function logModelUsage(
+async function logModelUsage(
   supabase: SupabaseClient,
   entry: {
     userId: string | null;
@@ -144,7 +146,7 @@ function logModelUsage(
     usage: { model: string; inputTokens: number; outputTokens: number; totalTokens: number };
   },
 ) {
-  void supabase
+  await supabase
     .from('model_usage')
     .insert({
       user_id: entry.userId,
@@ -154,6 +156,7 @@ function logModelUsage(
       output_tokens: entry.usage.outputTokens,
       total_tokens: entry.usage.totalTokens,
     })
+    .abortSignal(AbortSignal.timeout(3000))
     .then(({ error }: { error: { message?: string } | null }) => {
       if (error) console.error('[telemetry] model_usage insert failed', error.message);
     });
@@ -488,34 +491,36 @@ export async function POST(request: Request): Promise<Response> {
 
     // The expensive call has already succeeded. Nothing below this line is
     // allowed to take the result away from the user.
-    logModelUsage(supabase, { userId: user.id, kind: 'generate', usage });
-
-    void supabase
-      .from('prompt_history')
-      .insert({
-        user_id: user.id,
-        kind: 'generated',
-        title: result.title,
-        goal,
-        input: { business, customer, context, mentor, stage, category },
-        output: result,
-      })
-      .then(({ error }: { error: { message?: string } | null }) => {
-        if (error) console.error('[generate] history insert failed', error.message);
-      });
-
-    void supabase
-      .from('profiles')
-      // Business / audience typed for one prompt must never replace the saved
-      // profile; only an explicit save in the app does that.
-      .update({
-        last_active_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', user.id)
-      .then(({ error }: { error: { message?: string } | null }) => {
-        if (error) console.error('[generate] profile update failed', error.message);
-      });
+    await Promise.all([
+      logModelUsage(supabase, { userId: user.id, kind: 'generate', usage }),
+      supabase
+        .from('prompt_history')
+        .insert({
+          user_id: user.id,
+          kind: 'generated',
+          title: result.title,
+          goal,
+          input: { business, customer, context, mentor, stage, category },
+          output: result,
+        })
+        .abortSignal(AbortSignal.timeout(3000))
+        .then(({ error }: { error: { message?: string } | null }) => {
+          if (error) console.error('[generate] history insert failed', error.message);
+        }),
+      supabase
+        .from('profiles')
+        // Business / audience typed for one prompt must never replace the saved
+        // profile; only an explicit save in the app does that.
+        .update({
+          last_active_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', user.id)
+        .abortSignal(AbortSignal.timeout(3000))
+        .then(({ error }: { error: { message?: string } | null }) => {
+          if (error) console.error('[generate] profile update failed', error.message);
+        }),
+    ]);
 
     return json({ ...result, remaining: quota.remaining });
   } catch (error) {
