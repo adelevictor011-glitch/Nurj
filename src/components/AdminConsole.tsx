@@ -96,14 +96,14 @@ export function AdminConsole({ notify }: { notify: (message: string) => void }) 
   return (
     <div className="screen-stack admin-screen">
       <section className="screen-heading">
-        <div><span className="eyebrow">Admin console</span><h1>Is Nurj working?</h1><p>WRAP is the gate: no new growth features while it sits below 30%.</p></div>
+        <div><h1>Is Nurj working?</h1><p>WRAP is the gate: no new growth features while it sits below 30%.</p></div>
         <button className="button button-ghost button-small" onClick={() => void load()}>Refresh</button>
       </section>
 
       <section className="admin-metrics">
         <article className="panel"><span>WRAP, last full week</span><strong className={lastWrap !== null && lastWrap >= WRAP_TARGET ? 'good' : 'warn'}>{lastWrap === null ? '—' : `${lastWrap}%`}</strong><small>Target 30%</small></article>
         <article className="panel"><span>Users</span><strong>{number(o.users_total)}</strong><small>+{number(o.users_new_7d)} in 7 days</small></article>
-        <article className="panel"><span>Paying now</span><strong>{number(paid)}</strong><small>{o.builder_active} Builder · {o.operator_active} Operator · goal 60</small></article>
+        <article className="panel"><span>Paying now</span><strong>{number(paid)}</strong><small>{o.builder_active} Builder, {o.operator_active} Operator, goal 60</small></article>
         <article className="panel"><span>Free to paid</span><strong>{o.users_total ? `${((o.ever_paid / o.users_total) * 100).toFixed(1)}%` : '—'}</strong><small>Ever paid ÷ all users · goal 6%</small></article>
         <article className="panel"><span>Revenue, 30 days</span><strong>{naira(o.revenue_30d_kobo - o.refunds_30d_kobo)}</strong><small>After {naira(o.refunds_30d_kobo)} refunds · goal ₦600k{o.refunds_pending ? ` · ${o.refunds_pending} refund${o.refunds_pending === 1 ? '' : 's'} need manual action` : ''}</small></article>
         <article className="panel"><span>AI tokens</span><strong>{number(o.tokens_today)}</strong><small>today · {number(o.tokens_30d)} in 30 days</small></article>
@@ -119,7 +119,7 @@ export function AdminConsole({ notify }: { notify: (message: string) => void }) 
 
       {data.insights && (
         <section className="panel">
-          <div className="panel-title"><div><span className="eyebrow">Batch 5 · sector insights</span><h3>Progress to the 30-report threshold</h3></div><span>Insights switch on by themselves</span></div>
+          <div className="panel-title"><div><h3>Progress to the 30-report threshold</h3></div><span>Insights switch on by themselves</span></div>
           {data.insights.length ? (
             <table className="admin-table">
               <thead><tr><th>Sector</th><th>Reports (6 months)</th><th>Best goal</th><th>Live goals</th></tr></thead>
@@ -133,7 +133,7 @@ export function AdminConsole({ notify }: { notify: (message: string) => void }) 
 
       {data.features && (
         <section className="panel">
-          <div className="panel-title"><div><span className="eyebrow">Feature use</span><h3>Batches 2 to 4</h3></div>
+          <div className="panel-title"><div><h3>Batches 2 to 4</h3></div>
             {data.features.payments_needing_refund > 0 && <span className="admin-alert">{data.features.payments_needing_refund} payment{data.features.payments_needing_refund === 1 ? '' : 's'} to refund in Paystack</span>}
           </div>
           <table className="admin-table"><tbody>
@@ -147,19 +147,19 @@ export function AdminConsole({ notify }: { notify: (message: string) => void }) 
       )}
 
       <section className="panel">
-        <div className="panel-title"><div><span className="eyebrow">Retention</span><h3>WRAP by week</h3></div><span>Faded bar = this week, still in progress</span></div>
+        <div className="panel-title"><div><h3>WRAP by week</h3></div><span>Faded bar = this week, still in progress</span></div>
         <WrapChart weeks={data.wrap} />
       </section>
 
       <section className="admin-grid">
         <article className="panel">
-          <div className="panel-title"><div><span className="eyebrow">Who signs up</span><h3>Business categories</h3></div></div>
+          <div className="panel-title"><div><h3>Business categories</h3></div></div>
           <table className="admin-table"><tbody>{o.categories.map((row) => <tr key={row.name}><td>{row.name.replaceAll('_', ' ')}</td><td>{number(row.count)}</td></tr>)}</tbody></table>
           <h3 className="admin-sub">Stages</h3>
           <table className="admin-table"><tbody>{o.stages.map((row) => <tr key={row.name}><td>{row.name}</td><td>{number(row.count)}</td></tr>)}</tbody></table>
         </article>
         <article className="panel">
-          <div className="panel-title"><div><span className="eyebrow">What they ask for</span><h3>Goals, last 30 days</h3></div><span>{goalTotal ? `${Math.round((customTotal / goalTotal) * 100)}% custom` : ''}</span></div>
+          <div className="panel-title"><div><h3>Goals, last 30 days</h3></div><span>{goalTotal ? `${Math.round((customTotal / goalTotal) * 100)}% custom` : ''}</span></div>
           <table className="admin-table"><tbody>{o.goals_30d.slice(0, 15).map((row) => (
             <tr key={row.goal}><td>{row.goal}{!standard.has(row.goal) && <em> custom</em>}</td><td>{number(row.count)}</td></tr>
           ))}</tbody></table>
@@ -168,14 +168,14 @@ export function AdminConsole({ notify }: { notify: (message: string) => void }) 
 
       <section className="admin-grid">
         <article className="panel">
-          <div className="panel-title"><div><span className="eyebrow">Margin watch</span><h3>Heaviest AI users, 30 days</h3></div></div>
+          <div className="panel-title"><div><h3>Heaviest AI users, 30 days</h3></div></div>
           <table className="admin-table">
             <thead><tr><th>Email</th><th>Plan</th><th>Calls</th><th>Tokens</th></tr></thead>
             <tbody>{o.top_ai_users_30d.map((row) => <tr key={row.email}><td>{row.email}</td><td>{row.plan}</td><td>{number(row.calls)}</td><td>{number(row.tokens)}</td></tr>)}</tbody>
           </table>
         </article>
         <article className="panel">
-          <div className="panel-title"><div><span className="eyebrow">Manual access</span><h3>Grant a plan</h3></div></div>
+          <div className="panel-title"><div><h3>Grant a plan</h3></div></div>
           <form className="admin-grant" onSubmit={submitGrant}>
             <label><span>Account email</span><input className="field" type="email" required value={grant.email} onChange={(event) => setGrant({ ...grant, email: event.target.value })} /></label>
             <div className="admin-grant-row">
@@ -211,7 +211,7 @@ function GrowthPanel({ growth }: { growth: AdminGrowth }) {
   ];
   return (
     <section className="panel">
-      <div className="panel-title"><div><span className="eyebrow">Conversion and retention engine</span><h3>Where users drop off</h3></div><span>Fix the weakest step first</span></div>
+      <div className="panel-title"><div><h3>Where users drop off</h3></div><span>Fix the weakest step first</span></div>
       <table className="admin-table"><tbody>
         {steps.map(([label, value, note, good]) => (
           <tr key={label}><td>{label}<br /><small>{note}</small></td><td><strong className={good === null ? undefined : good ? 'good' : 'warn'}>{value}</strong></td></tr>
@@ -263,7 +263,7 @@ function TransfersPanel({ transfers, reviews, notify, onChange }: {
   return (
     <section className="panel">
       <div className="panel-title">
-        <div><span className="eyebrow">Bank transfers</span><h3>Payments to confirm</h3></div>
+        <div><h3>Payments to confirm</h3></div>
         <span>{reviews.length ? <span className="admin-alert">{reviews.length} email{reviews.length === 1 ? '' : 's'} need a look</span> : 'The inbox agent confirms matched bank alerts by itself'}</span>
       </div>
 
@@ -348,7 +348,7 @@ function FinancialsPanel({ financials }: { financials: AdminFinancials }) {
 
   return (
     <section className="panel">
-      <div className="panel-title"><div><span className="eyebrow">Financials</span><h3>Money and activity, by day</h3></div><span>Lagos time · comp accounts excluded from sign-ups</span></div>
+      <div className="panel-title"><div><h3>Money and activity, by day</h3></div><span>Lagos time · comp accounts excluded from sign-ups</span></div>
       <section className="admin-metrics">
         <article className="panel"><span>Net revenue, 7 days</span><strong>{naira(revenue7)}</strong><small>{naira(revenue30)} in 30 days</small></article>
         <article className="panel"><span>Active plans, monthly value</span><strong>{naira(financials.run_rate_kobo)}</strong><small>What paying users are worth per 30 days</small></article>

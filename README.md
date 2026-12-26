@@ -28,7 +28,7 @@ Nurj is an AI business command centre for Nigerian side hustlers and founder-led
 
 ```text
 api/
-  _lib/                 server-only auth, AI, payment and quota helpers
+  (each file inlines its own helpers; there is no shared _lib)
   generate.ts           prompt architecture endpoint
   enhance.ts            prompt improvement endpoint
   status.ts             profile, usage and history endpoint
