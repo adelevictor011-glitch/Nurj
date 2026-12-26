@@ -3,7 +3,7 @@
 //
 // Word: a real .docx built with the `docx` library (loaded only when someone
 // exports, so it never slows the app down). Headings, bullets, numbered lists,
-// bold and italics become proper Word formatting, not pasted symbols.
+// tables, bold and italics become proper Word formatting, not pasted symbols.
 
 import { parseBlocks, type Block, type InlineRun } from './markdownBlocks';
 
@@ -38,10 +38,30 @@ function download(blob: Blob, name: string) {
 
 export async function buildDocx(title: string, text: string) {
   const docx = await import('docx');
-  const { AlignmentType, BorderStyle, Document, HeadingLevel, LevelFormat, Paragraph, TextRun } = docx;
+  const { AlignmentType, BorderStyle, Document, HeadingLevel, LevelFormat, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } = docx;
 
   const runs = (items: InlineRun[], size = 22) =>
-    items.map((run) => new TextRun({ text: run.text, bold: run.bold, italics: run.italic, font: FONT, size }));
+    items.flatMap((run) => run.text.split('\n').map((line, index) =>
+      new TextRun({ text: line, break: index ? 1 : undefined, bold: run.bold, italics: run.italic, font: FONT, size })));
+
+  const table = (block: Extract<Block, { kind: 'table' }>) => {
+    const width = Math.floor(9026 / block.header.length); // A4 less the page margins
+    const row = (cells: InlineRun[][], isHeader: boolean) => new TableRow({
+      tableHeader: isHeader,
+      cantSplit: true,
+      children: cells.map((cell) => new TableCell({
+        width: { size: width, type: WidthType.DXA },
+        margins: { top: 80, bottom: 80, left: 110, right: 110 },
+        ...(isHeader ? { shading: { fill: 'F3EEDF' } } : {}),
+        children: [new Paragraph({ spacing: { after: 0 }, children: runs(isHeader ? cell.map((run) => ({ ...run, bold: true })) : cell, 20) })],
+      })),
+    });
+    return new Table({
+      width: { size: width * block.header.length, type: WidthType.DXA },
+      columnWidths: block.header.map(() => width),
+      rows: [row(block.header, true), ...block.rows.map((cells) => row(cells, false))],
+    });
+  };
 
   const headingLevels = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3];
   const blocks: Block[] = parseBlocks(text);
@@ -53,7 +73,7 @@ export async function buildDocx(title: string, text: string) {
       border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: ACCENT, space: 6 } },
       children: [new TextRun({ text: `Made with Nurj · ${today()}`, font: FONT, size: 18, color: MUTED })],
     }),
-    ...blocks.map((block) => {
+    ...blocks.flatMap((block) => {
       switch (block.kind) {
         case 'heading':
           return new Paragraph({ heading: headingLevels[block.level - 1], children: runs(block.runs) });
@@ -61,6 +81,8 @@ export async function buildDocx(title: string, text: string) {
           return new Paragraph({ numbering: { reference: 'nurj-bullets', level: 0 }, children: runs(block.runs) });
         case 'numbered':
           return new Paragraph({ numbering: { reference: 'nurj-numbers', level: 0, instance: block.list }, children: runs(block.runs) });
+        case 'table':
+          return [table(block), new Paragraph({ children: [] })];
         case 'rule':
           return new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC', space: 4 } }, children: [] });
         default:
@@ -101,14 +123,14 @@ export async function exportWord(title: string, text: string) {
 
 function inlineHtml(runs: InlineRun[]): string {
   return runs.map((run) => {
-    let html = escapeHtml(run.text);
+    let html = escapeHtml(run.text).replaceAll('\n', '<br>');
     if (run.bold) html = `<strong>${html}</strong>`;
     if (run.italic) html = `<em>${html}</em>`;
     return html;
   }).join('');
 }
 
-function documentHtml(title: string, text: string): string {
+export function documentHtml(title: string, text: string): string {
   const parts: string[] = [];
   let openList: 'ul' | 'ol' | null = null;
   let currentList = 0;
@@ -124,12 +146,16 @@ function documentHtml(title: string, text: string): string {
     }
     if (block.kind === 'numbered') {
       if (openList !== 'ol' || currentList !== block.list) { close(); parts.push('<ol>'); openList = 'ol'; currentList = block.list; }
-      parts.push(`<li>${inlineHtml(block.runs)}</li>`);
+      parts.push(`<li value="${block.number}">${inlineHtml(block.runs)}</li>`);
       continue;
     }
     close();
     if (block.kind === 'heading') parts.push(`<h${block.level + 1}>${inlineHtml(block.runs)}</h${block.level + 1}>`);
     else if (block.kind === 'rule') parts.push('<hr>');
+    else if (block.kind === 'table') {
+      const row = (cells: InlineRun[][], tag: 'th' | 'td') => `<tr>${cells.map((cell) => `<${tag}>${inlineHtml(cell)}</${tag}>`).join('')}</tr>`;
+      parts.push(`<table><thead>${row(block.header, 'th')}</thead><tbody>${block.rows.map((cells) => row(cells, 'td')).join('')}</tbody></table>`);
+    }
     else parts.push(`<p>${inlineHtml(block.runs)}</p>`);
   }
   close();
@@ -144,6 +170,9 @@ h3{font-size:13pt;color:#${BRAND};margin:16px 0 6px}
 h4{font-size:11.5pt;color:#${ACCENT};margin:14px 0 4px}
 .meta{color:#${MUTED};font-size:9pt;padding-bottom:8px;border-bottom:1.5px solid #${ACCENT};margin-bottom:16px}
 p{margin:0 0 8px} ul,ol{margin:0 0 8px;padding-left:22px} li{margin:0 0 4px}
+table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:10pt}
+th,td{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{overflow-wrap:normal;color:#${BRAND};border-bottom:2px solid #${ACCENT}} tr{break-inside:avoid}
 hr{border:0;border-top:1px solid #ccc;margin:14px 0}
 </style>
 </head><body><h1>${escapeHtml(title)}</h1><div class="meta">Made with Nurj · ${today()}</div>${parts.join('')}</body></html>`;

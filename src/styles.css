@@ -707,6 +707,27 @@ textarea.field { min-height: 104px; line-height: 1.55; }
   max-height: 460px;
   overflow-y: auto;
 }
+.rich-text { padding: 20px; max-height: 460px; overflow-y: auto; font-size: var(--t-16); line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.rich-text > * { margin: 0 0 12px; }
+.rich-text > :last-child { margin-bottom: 0; }
+.rich-text h3, .rich-text h4, .rich-text h5 { margin-top: 18px; line-height: 1.35; color: var(--text); }
+.rich-text > :first-child { margin-top: 0; }
+.rich-text h3 { font-size: 20px; }
+.rich-text h4 { font-size: 18px; }
+.rich-text h5 { font-size: var(--t-16); }
+.rich-text ul, .rich-text ol { padding-left: 24px; }
+.rich-text hr { border: 0; border-top: 1px solid var(--line); }
+.rich-text table { width: 100%; border-collapse: collapse; }
+.rich-text th, .rich-text td { padding: 9px 11px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.rich-text th { overflow-wrap: normal; color: var(--muted); font-size: var(--t-14); }
+@media (max-width: 640px) {
+  .rich-text table, .rich-text tbody, .rich-text tr, .rich-text td { display: block; }
+  .rich-text thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rich-text tr { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 6px 14px; margin-bottom: 10px; }
+  .rich-text td { border: 0; padding: 7px 0; }
+  .rich-text td::before { content: attr(data-label); display: block; color: var(--muted); font-size: var(--t-12); font-weight: 700; }
+  .rich-text td:empty { display: none; }
+}
 .outcome-ask {
   display: flex;
   gap: 10px;

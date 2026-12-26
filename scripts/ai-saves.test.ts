@@ -16,7 +16,7 @@ async function fakeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
   const url = String(input instanceof Request ? input.url : input);
   const method = init?.method ?? 'GET';
   if (url.includes('/chat/completions')) {
-    const content = JSON.stringify({ title: 'T', prompt: 'P', why_it_works: 'W', next_action: 'N', diagnosis: 'D', changes: [], subject: '', text: 'Hello' });
+    const content = JSON.stringify({ title: 'T', prompt: 'P', enhanced_prompt: 'P', why_it_works: 'W', next_action: 'N', diagnosis: 'D', changes: [], subject: '', text: 'Hello' });
     return reply({ choices: [{ message: { content } }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } });
   }
   if (url.includes('/auth/v1/user')) return reply({ id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated', email: 'a@b.c' });

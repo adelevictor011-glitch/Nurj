@@ -5,6 +5,7 @@ import {
   breakEven, customerPayback, discountImpact, hourlyRate, parseAmount as n, profitPerOrder, quitNumber,
   type PaymentMethod,
 } from '../lib/calcMaths';
+import { toPlainText } from '../lib/markdownBlocks';
 
 import { Field, naira, percent } from './calcUi';
 import * as More from './calculatorsMore';
@@ -101,7 +102,7 @@ function PriceRise({ ask, authenticated, notify, onRemaining }: { ask: (label: s
       setBusy(true);
       try {
         const result = await api.priceScript({ product, oldPrice: `₦${n(oldPrice).toLocaleString('en-NG')}`, newPrice: `₦${n(newPrice).toLocaleString('en-NG')}`, reason, channel });
-        setScript(result);
+        setScript({ ...result, text: toPlainText(result.text), subject: toPlainText(result.subject) });
         if (result.remaining !== undefined) onRemaining(result.remaining);
       } catch (error) {
         notify(error instanceof Error ? error.message : 'The message could not be written.');
