@@ -134,9 +134,11 @@ async function refundQuota(supabase: SupabaseClient, userId: string, kind: 'prom
 class QuotaError extends Error {}
 
 /**
- * Fire-and-forget cost logging. Never allowed to fail a user-facing request.
+ * Records AI spend. Await it: Vercel can freeze the function once the reply is
+ * sent, and a lost row makes the daily budget undercount. A failed or slow save
+ * (3s cap) is logged and never fails the request.
  */
-function logModelUsage(
+async function logModelUsage(
   supabase: SupabaseClient,
   entry: {
     userId: string | null;
@@ -144,7 +146,7 @@ function logModelUsage(
     usage: { model: string; inputTokens: number; outputTokens: number; totalTokens: number };
   },
 ) {
-  void supabase
+  await supabase
     .from('model_usage')
     .insert({
       user_id: entry.userId,
@@ -154,6 +156,7 @@ function logModelUsage(
       output_tokens: entry.usage.outputTokens,
       total_tokens: entry.usage.totalTokens,
     })
+    .abortSignal(AbortSignal.timeout(3000))
     .then(({ error }: { error: { message?: string } | null }) => {
       if (error) console.error('[telemetry] model_usage insert failed', error.message);
     });
@@ -530,7 +533,7 @@ export async function POST(request: Request): Promise<Response> {
         instructions: `You are Nurj, a commercially rigorous prompt architect for Nigerian founders. Write a monthly pack of exactly 6 ready-to-use prompts for one business sector at one stage. Each prompt must give another AI a precise role, the business context to fill in (in [square brackets]), a concrete output format and a next action. Make them specific to the sector's real commercial levers in Nigeria and to the stage's main constraint. No generic motivation. Do not imitate a living person's voice.${TRUTH_RULES}`,
         input: `Month: ${month}\nSector: ${category.replaceAll('_', ' ')}\nStage: ${stage}\n\nReturn a short pack title and 6 prompts, each with a title, one line on when to use it, and the full prompt.`,
       });
-      logModelUsage(supabase, { userId: user.id, kind: 'enhance', usage });
+      await logModelUsage(supabase, { userId: user.id, kind: 'enhance', usage });
       const prompts = (pack.prompts ?? []).slice(0, 6).map((item) => ({ ...item, prompt: withTruthLine(item.prompt) }));
       await supabase.from('prompt_packs').upsert({ month, category, stage, title: pack.title, prompts }, { onConflict: 'month,category,stage', ignoreDuplicates: true });
       return json({ title: pack.title, prompts, month });
@@ -584,23 +587,26 @@ export async function POST(request: Request): Promise<Response> {
           : `Prompt that was run:\n${inputs.prompt}\n\nResult it produced:\n${inputs.output || '(not supplied)'}\n\nWhat went wrong, in the founder's words:\n${inputs.complaint}${founderWords}\n\nReturn a concise title, the complete fixed prompt, the diagnosis and the changes.`,
       });
 
-      logModelUsage(supabase, { userId: user.id, kind: 'enhance', usage });
       result.enhanced_prompt = withTruthLine(result.enhanced_prompt);
-      void supabase
-        .from('prompt_history')
-        .insert({
-          user_id: user.id,
-          kind: 'enhanced',
-          title: result.title,
-          goal: mode === 'enhance' ? 'Enhance an existing prompt' : 'Fix a prompt that did not work',
-          input: mode === 'enhance'
-            ? { original_prompt: inputs.prompt, stage: inputs.stage, business: inputs.business }
-            : { original_prompt: inputs.prompt, complaint: inputs.complaint },
-          output: result,
-        })
-        .then(({ error }: { error: { message?: string } | null }) => {
-          if (error) console.error('[enhance] history insert failed', error.message);
-        });
+      await Promise.all([
+        logModelUsage(supabase, { userId: user.id, kind: 'enhance', usage }),
+        supabase
+          .from('prompt_history')
+          .insert({
+            user_id: user.id,
+            kind: 'enhanced',
+            title: result.title,
+            goal: mode === 'enhance' ? 'Enhance an existing prompt' : 'Fix a prompt that did not work',
+            input: mode === 'enhance'
+              ? { original_prompt: inputs.prompt, stage: inputs.stage, business: inputs.business }
+              : { original_prompt: inputs.prompt, complaint: inputs.complaint },
+            output: result,
+          })
+          .abortSignal(AbortSignal.timeout(3000))
+          .then(({ error }: { error: { message?: string } | null }) => {
+            if (error) console.error('[enhance] history insert failed', error.message);
+          }),
+      ]);
       return json({ ...result, remaining: quota.remaining });
     }
 
@@ -615,7 +621,7 @@ export async function POST(request: Request): Promise<Response> {
         ? `Reshape this for the placement, keeping its meaning and offer:\n\n${inputs.text}${founderWords}`
         : `Write a respectful message telling existing customers about a price change.\nProduct or service: ${inputs.product}\nCurrent price: ${inputs.oldPrice}\nNew price: ${inputs.newPrice}\nReason: ${inputs.reason || 'not given; do not invent one, focus on quality and service'}\nThank loyal customers, state the new price and when it starts plainly, and give one reason to stay.`,
     });
-    logModelUsage(supabase, { userId: user.id, kind: 'enhance', usage });
+    await logModelUsage(supabase, { userId: user.id, kind: 'enhance', usage });
     return json({
       channel: channelKey,
       limit: spec.limit,

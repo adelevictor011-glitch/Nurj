@@ -420,7 +420,9 @@ async function refundGuestQuota(supabase: SupabaseClient, ipHash: string) {
   await supabase.rpc('refund_guest_quota', { p_ip_hash: ipHash });
 }
 
-function logModelUsage(
+// Await it: Vercel can freeze the function once the reply is sent, and a lost row
+// makes the daily budget undercount. A failed or slow save (3s cap) never fails the request.
+async function logModelUsage(
   supabase: SupabaseClient,
   entry: {
     userId: string | null;
@@ -428,7 +430,7 @@ function logModelUsage(
     usage: { model: string; inputTokens: number; outputTokens: number; totalTokens: number };
   },
 ) {
-  void supabase
+  await supabase
     .from('model_usage')
     .insert({
       user_id: entry.userId,
@@ -438,6 +440,7 @@ function logModelUsage(
       output_tokens: entry.usage.outputTokens,
       total_tokens: entry.usage.totalTokens,
     })
+    .abortSignal(AbortSignal.timeout(3000))
     .then(({ error }: { error: { message?: string } | null }) => {
       if (error) console.error('[telemetry] model_usage insert failed', error.message);
     });
@@ -491,7 +494,7 @@ export async function POST(request: Request): Promise<Response> {
       level,
     });
 
-    logModelUsage(supabase, { userId: null, kind: 'guest_generate', usage });
+    await logModelUsage(supabase, { userId: null, kind: 'guest_generate', usage });
     result.prompt = withTruthLine(result.prompt);
 
     return json({ ...result, remaining: 0, guest: true });
