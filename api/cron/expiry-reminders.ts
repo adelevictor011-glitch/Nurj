@@ -296,7 +296,7 @@ async function paystack<T>(path: string, body: Record<string, unknown>): Promise
   return payload.data;
 }
 
-async function chargeRenewals(supabase: SupabaseClient) {
+export async function chargeRenewals(supabase: SupabaseClient) {
   if (!process.env.PAYSTACK_SECRET_KEY) return { skipped: 'Paystack not configured' };
   // Due = paid access ending within the next 26 hours (or lapsed in the last
   // two days, if a run was missed), auto-renew on, and no failed attempt yet.
@@ -316,6 +316,12 @@ async function chargeRenewals(supabase: SupabaseClient) {
     const plan = row.plan as keyof typeof RENEW_PRICES;
     const { data: auth } = await supabase.from('payment_authorizations').select('authorization_code, email, last4').eq('user_id', row.id).maybeSingle();
     if (!auth) continue; // paid by transfer or USSD: nothing to charge, the reminder email covers it
+    // A charge left pending by the bank on an earlier run is still in flight:
+    // charging again would take the money twice. The webhook settles it.
+    const { count: pending } = await supabase.from('payments').select('id', { count: 'exact', head: true })
+      .eq('user_id', row.id).eq('renewal', true).eq('status', 'initialized')
+      .gt('created_at', new Date(Date.now() - 3 * 86_400_000).toISOString());
+    if (pending) continue;
     const amount = RENEW_PRICES[plan];
     const reference = `nurj-renew-${plan}-${randomUUID().replaceAll('-', '')}`;
     const { error: insertError } = await supabase.from('payments').insert({
